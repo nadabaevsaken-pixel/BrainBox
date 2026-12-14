@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BrainBox — ЖИ көмекшісі</title>
+<meta name="description" content="BrainBox — қазақ тіліндегі жасанды интеллект көмекшісі. UX/UI дизайн пәні, ЛР №12.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F1E7; --surface:#FBFAF5; --card:#FFFFFF; --ink:#1B2A24; --muted:#5B6A62; --line:#D8D6CA;
+  --pri:#2B7155; --pri-d:#1F5A43; --on-pri:#fff; --soft:#DCE6DD; --soft-ink:#3F5A4D; --danger:#C0392B; --warn:#B7791F;
+  --shadow:0 20px 60px rgba(20,40,30,.22); --fs:1;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1613; --surface:#16201B; --card:#1B2823; --ink:#EAF0EC; --muted:#94A49B; --line:#2A3932;
+  --pri:#3FA27A; --pri-d:#2F8363; --on-pri:#071410; --soft:#21382E; --soft-ink:#B6D3C4; --danger:#E5675A; --warn:#E0A94A;
+  --shadow:0 20px 60px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#C9D1E8;color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100dvh}
+:root[data-theme="dark"] body{background:#0A0F0D}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* phone */
+.phone{width:390px;height:844px;max-height:calc(100dvh - 24px);background:var(--bg);border-radius:46px;box-shadow:var(--shadow),0 0 0 9px #14201B;position:relative;overflow:hidden;font-size:calc(14px*var(--fs))}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:13px;z-index:30;pointer-events:none;color:var(--ink)}
+.status span:last-child{display:flex;gap:5px;align-items:center}
+.status b{display:inline-block;width:17px;height:9px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.status b::after{content:"";position:absolute;inset:1.5px;background:currentColor;border-radius:1px;right:3px}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding-top:44px;background:var(--bg)}
+.screen.active{display:flex;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:48px}
+.top h2{font-size:1.1em;font-weight:600;flex:1}
+.icb{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.icb:hover{background:var(--soft)}
+.body{flex:1;overflow-y:auto;padding:6px 20px 24px;scrollbar-width:thin}
+.body.pb{padding-bottom:96px}
+h1{font-size:1.65em;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);line-height:1.45;margin-top:8px}
+.logo{width:48px;height:48px;display:block}
+.logo.big{width:92px;height:92px}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:14px;font-weight:600;background:var(--soft);color:var(--soft-ink);border:1.5px solid transparent;transition:.15s}
+.btn.ready,.btn.pri{background:var(--pri);color:var(--on-pri)}
+.btn.ready:hover,.btn.pri:hover{background:var(--pri-d)}
+.btn.out{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.sm{min-height:40px;width:auto;padding:0 16px;font-size:.93em}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link{color:var(--pri);font-weight:600}
+.center{text-align:center}
+.stack>*+*{margin-top:12px}
+.sep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85em;margin:16px 0 12px}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* forms */
+.field{margin-top:14px}
+.field label{display:block;font-size:.85em;font-weight:600;margin-bottom:6px}
+.inp{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 12px;min-height:48px;color:var(--muted);transition:.15s}
+.inp:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.inp input{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink);padding:12px 0}
+.inp input::placeholder{color:var(--muted);opacity:1}
+.field.bad .inp{border-color:var(--danger)}
+.err{color:var(--danger);font-size:.82em;margin-top:6px;display:none}
+.field.bad .err{display:block}
+.hint{color:var(--muted);font-size:.8em;margin-top:6px}
+.eye{color:var(--muted);width:32px;height:32px;display:grid;place-items:center;border-radius:8px}
+.formerr{background:color-mix(in srgb,var(--danger) 12%,var(--card));border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger);padding:10px 12px;border-radius:12px;font-size:.88em;margin-top:14px;display:none}
+.formerr.show{display:block}
+.otp{display:flex;gap:10px;justify-content:center;margin:22px 0 8px}
+.otp input{width:62px;height:62px;text-align:center;font-size:1.6em;font-weight:600;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);outline:0}
+.otp input:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 18%,transparent)}
+.otp.bad input{border-color:var(--danger)}
+.chip-ic{width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;color:var(--pri);margin-bottom:14px}
+.meter{display:flex;gap:4px;margin-top:8px}
+.meter i{flex:1;height:4px;border-radius:3px;background:var(--line)}
+.meter[data-s="1"] i:nth-child(1){background:var(--danger)}
+.meter[data-s="2"] i:nth-child(-n+2){background:var(--warn)}
+.meter[data-s="3"] i:nth-child(-n+3){background:var(--pri)}
+
+/* splash / onboarding */
+.center-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.center-screen h1{font-size:1.7em}
+.loadbar{width:140px;height:5px;background:var(--soft);border-radius:4px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:var(--pri);animation:load 1.8s ease forwards}
+@keyframes load{to{width:100%}}
+.onb-art{border-radius:24px;overflow:hidden;height:300px;margin-top:6px}
+.onb-art svg{width:100%;height:100%;display:block}
+.dots{display:flex;gap:6px;margin:18px 0 6px}
+.dots i{width:14px;height:5px;border-radius:3px;background:var(--line);transition:.2s}
+.dots i.on{width:28px;background:var(--pri)}
+.onb-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85em;padding:4px 0}
+
+/* cards / lists */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.hero{background:var(--soft);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.hero h3{font-size:1.12em}
+.hero p{color:var(--soft-ink);line-height:1.4}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
+.sec h3{font-size:1em}
+.sec button{color:var(--pri);font-weight:600;font-size:.9em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:104px}
+.tile .chip-ic{width:38px;height:38px;border-radius:12px;margin:0}
+.tile b{font-size:.95em}
+.tile small{color:var(--muted)}
+.li{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.li .chip-ic{width:40px;height:40px;border-radius:12px;margin:0;flex:none}
+.li .t{flex:1;min-width:0}
+.li .t b{display:block;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t small{color:var(--muted);display:block;margin-top:2px}
+.li>svg.ic:last-child{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty .logo{margin:0 auto 12px;opacity:.7}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:none;padding:8px 8px calc(10px + env(safe-area-inset-bottom));z-index:20}
+.tabbar.show{display:flex}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:.72em;font-weight:500;padding:6px 0;border-radius:12px}
+.tabbar button[aria-current="page"]{color:var(--pri);font-weight:700}
+.tabbar svg.ic{width:1.7em;height:1.7em}
+
+/* chat */
+.chat-body{flex:1;overflow-y:auto;padding:8px 16px 12px}
+.suggest{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;line-height:1.35}
+.suggest:hover{border-color:var(--pri)}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.msg.ai{background:color-mix(in srgb,var(--soft) 55%,var(--card))}
+.msg .who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.85em;margin-bottom:8px}
+.msg .who .av{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--pri);font-size:.8em}
+.msg .who .sp{flex:1}
+.msg .who button{color:var(--muted)}
+.msg .tx{line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg .acts{display:flex;gap:6px;margin-top:8px;color:var(--muted)}
+.msg .acts button{width:32px;height:32px;display:grid;place-items:center;border-radius:10px}
+.msg .acts button:hover{background:var(--soft)}
+.msg textarea{width:100%;border:1.5px solid var(--pri);border-radius:12px;background:var(--card);padding:10px;min-height:70px;resize:none;outline:0}
+.typing{display:flex;gap:5px;padding:6px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--pri);opacity:.4;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:1;transform:translateY(-3px)}}
+.regen{margin:0 0 12px}
+.composer{padding:8px 14px 14px;background:var(--bg);border-top:1px solid transparent}
+.composer .box{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px 6px 6px 14px}
+.composer .box:focus-within{border-color:var(--pri)}
+.composer textarea{flex:1;border:0;outline:0;background:none;resize:none;max-height:110px;padding:9px 0;line-height:1.35}
+.send{width:40px;height:40px;border-radius:12px;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.send:disabled{background:var(--soft);color:var(--muted);cursor:not-allowed}
+.note{text-align:center;color:var(--muted);font-size:.72em;margin-top:8px}
+
+/* overlay */
+.scrim{position:absolute;inset:0;background:rgba(10,25,18,.55);z-index:50;display:flex;align-items:flex-end;animation:fade .2s}
+.scrim.mid{align-items:center;padding:24px}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;padding:20px;width:100%;animation:up .25s ease}
+.scrim.mid .sheet{border-radius:22px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:1.1em;margin-bottom:6px}
+.sheet p{color:var(--muted);line-height:1.45;margin-bottom:16px}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 14px}
+.share-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78em;color:var(--muted);padding:8px 0;border-radius:12px}
+.share-grid button span{width:46px;height:46px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--pri)}
+.toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:.88em;z-index:70;max-width:86%;text-align:center;animation:fade .2s}
+
+/* tabs / accordion */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.pills button{white-space:nowrap;padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:.88em;font-weight:500}
+.pills button[aria-selected="true"]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.acc-h{display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:700;margin:14px 0 8px;font-size:.98em}
+.acc-h svg{transition:.2s}
+.acc-h[aria-expanded="false"] svg{transform:rotate(-90deg)}
+
+/* bank card */
+.bcard{border-radius:20px;padding:18px;color:#fff;background:linear-gradient(135deg,#1F5A43,#0E2B21);min-height:158px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;flex:none;width:100%}
+.bcard.alt{background:linear-gradient(135deg,#3C6F5F,#1D3B33)}
+.bcard::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.07)}
+.bcard .n{letter-spacing:.14em;font-size:.9em;opacity:.9}
+.bcard .b{font-size:1.45em;font-weight:700}
+.bcard .r{display:flex;justify-content:space-between;align-items:flex-end}
+.mc{display:flex}.mc i{width:26px;height:26px;border-radius:50%;background:#EB001B}.mc i+i{background:#F79E1B;margin-left:-10px;opacity:.9}
+.cardrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.cardrow .bcard{scroll-snap-align:start;min-width:84%;border:0;text-align:left}
+.cardrow .bcard[aria-pressed="true"]{outline:3px solid var(--pri);outline-offset:2px}
+.tx-i{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tx-i:last-child{border:0}
+.tx-i .chip-ic{width:38px;height:38px;border-radius:12px;margin:0}
+.tx-i .t{flex:1}.tx-i .t small{display:block;color:var(--muted);margin-top:2px}
+.pos{color:var(--pri);font-weight:600}.neg{font-weight:600}
+
+/* toggle */
+.sw{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}
+.sw .t{flex:1}.sw .t small{display:block;color:var(--muted);margin-top:2px;line-height:1.35}
+.tg{width:48px;height:28px;border-radius:16px;background:var(--line);position:relative;flex:none;transition:.2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg[aria-checked="true"]{background:var(--pri)}
+.tg[aria-checked="true"]::after{left:23px}
+.prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:2em;font-weight:700;color:var(--pri);margin:6px auto 10px;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.badge{display:inline-block;background:var(--pri);color:var(--on-pri);font-size:.7em;font-weight:700;padding:3px 8px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.price{font-size:2.4em;font-weight:700}.price small{font-size:.4em;color:var(--muted);font-weight:500}
+.feat{list-style:none;margin:14px 0 18px}.feat li{display:flex;gap:10px;align-items:center;padding:6px 0}.feat svg{color:var(--pri)}
+.code{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1.5px dashed var(--pri);border-radius:14px;padding:12px 14px;font-weight:700;letter-spacing:.06em;margin:14px 0}
+.range{width:100%;accent-color:var(--pri);margin:8px 0}
+.bub{max-width:82%;padding:10px 12px;border-radius:16px;margin-bottom:10px;line-height:1.45}
+.bub.me{margin-left:auto;background:var(--pri);color:var(--on-pri);border-bottom-right-radius:4px}
+.bub.them{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub small{display:block;opacity:.7;font-size:.75em;margin-top:4px}
+
+
+.inp select{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink);padding:12px 0}
+.tabbar .side-head,.tabbar .side-new,.tabbar .side-recent{display:none}
+.note .link{font-size:1em}
+@media (min-width:760px){
+  body{display:block;background:var(--bg)}
+  .phone{width:100vw;height:100dvh;max-height:none;border-radius:0;box-shadow:none}
+  .status{display:none}
+  .screen{padding-top:0}
+  .phone.app .screen{left:272px}
+  .phone.app .tabbar{display:flex;flex-direction:column;top:0;right:auto;width:272px;bottom:0;border-top:0;border-right:1px solid var(--line);padding:18px 14px;gap:4px;overflow-y:auto}
+  .tabbar .side-head{display:flex;align-items:center;gap:10px;font-size:1.25em;margin:0 0 14px;padding:0 6px}
+  .tabbar .side-head .logo{width:38px;height:38px}
+  .tabbar .side-new{display:flex;flex-direction:row;flex:none;width:100%;min-height:46px;font-size:1em;font-weight:600;padding:0;margin-bottom:10px;color:var(--on-pri);background:var(--pri);border-radius:14px}
+  .tabbar [data-tab]{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:.95em;padding:11px 12px;color:var(--ink);border-radius:12px}
+  .tabbar [data-tab] svg.ic{width:1.35em;height:1.35em}
+  .tabbar [data-tab][aria-current="page"]{background:var(--soft);color:var(--pri)}
+  .tabbar [data-tab]:hover,.side-recent button:hover{background:var(--soft)}
+  .tabbar .side-recent{display:flex;flex-direction:column;gap:2px;margin-top:18px}
+  .side-recent small{color:var(--muted);padding:0 12px 6px;font-weight:600}
+  .side-recent button{flex:none;display:block;text-align:left;font-size:.88em;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);border-radius:10px;font-weight:400}
+  .side-recent em{color:var(--muted);font-size:.85em;padding:0 12px}
+  .phone.app .top,.phone.app .body,.phone.app .chat-body,.phone.app .composer{width:100%;max-width:840px;margin-inline:auto}
+  .phone.app .body{padding:10px 32px 36px}
+  .phone.app .body.pb{padding-bottom:36px}
+  .phone.app .chat-body{padding:12px 32px}
+  .phone.app .composer{padding:8px 32px 22px}
+  .phone.app .top .icb[data-back]{margin-left:12px}
+  .phone.app .tiles{grid-template-columns:repeat(2,1fr)}
+  .cardrow .bcard{min-width:370px;max-width:370px}
+  .screen.auth{align-items:center;justify-content:center}
+  .screen.auth>*{width:100%;max-width:480px}
+  .screen.auth .body{flex:0 1 auto}
+  .screen.auth .center-screen{flex:0 0 auto}
+  .scrim{align-items:center;justify-content:center;padding:24px}
+  .sheet{max-width:460px;border-radius:22px}
+  .toast{bottom:36px;left:calc(50% + 136px)}
+}
+@media (max-width:520px){
+  body{background:var(--bg);display:block}
+  .phone{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none}
+  .status{display:none}
+  .screen{padding-top:env(safe-area-inset-top)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="phone" id="phone" aria-label="BrainBox қосымшасы">
+  <div class="status" aria-hidden="true"><span>9:41</span><span>●●● <b></b></span></div>
+  <nav class="tabbar" id="tabbar" aria-label="Негізгі навигация"></nav>
+</main>
+
+<script>
+/* ============ утилиталар ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const API_BASE='';  // серверге жалғану үшін: 'https://сіздің-сервер.onrender.com' (бос болса демо режим)
+const store={get(k,d){try{const v=localStorage.getItem('bb_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('bb_'+k,JSON.stringify(v))}catch(e){}}};
+const api=async(path,body,token)=>{const r=await fetch(API_BASE+path,{method:body!=null?'POST':'GET',headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body!=null?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Сервер қатесі'),{status:r.status});return j};
+const tokenGet=()=>{const t=store.get('token',null);return t&&t.e===session?t:null};
+const otpSend=async email=>{if(!API_BASE)return{code:null,remote:false};const j=await api('/api/otp/send',{email});return{code:j.dev_code||null,remote:true}};
+async function otpCheck(o,code){if(!o.remote)return code===o.code;try{const j=await api('/api/otp/verify',{email:o.email,code});store.set('token',{t:j.token,e:o.email});return true}catch(e){return false}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={
+ back:'<path d="M15 18l-6-6 6-6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 6.6A17 17 0 002 12s4 7 10 7c1.6 0 3-.4 4.3-1"/>',
+ phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/>',
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',check:'<path d="M5 12l5 5 9-10"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',
+ bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>',cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1-1.5 2.5M12 17v.1"/>',
+ gift:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8C9 8 8 5 10 4.5S12 7 12 8zM12 8c3 0 4-3 2-3.5S12 7 12 8z"/>',
+ logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+ msg:'<path d="M4 5h16v11H9l-5 4z"/>',dumb:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',
+ pill:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-35 12 12)"/>',leaf:'<path d="M5 19C5 9 10 5 20 4c0 10-4 15-14 15zM5 19l8-8"/>',
+ music:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',plane:'<path d="M21 3L3 11l7 3 3 7z"/>',
+ at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 006 0v-1a10 10 0 10-4 8"/>',moon:'<path d="M20 14A8 8 0 0110 4a8 8 0 1010 10z"/>',
+ text:'<path d="M5 6h14M12 6v13M9 19h6"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/>',
+ film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/>',
+ refresh:'<path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5"/>',lockc:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ g:'<path d="M20 12h-8M12 4a8 8 0 100 16 8 8 0 006-2.7V12"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]||''}</svg>`;
+const logo=(c='')=>`<svg class="logo ${c}" viewBox="0 0 64 64" role="img" aria-label="BrainBox логотипі"><rect width="64" height="64" rx="18" fill="var(--soft)"/><g fill="var(--pri)"><circle cx="24" cy="26" r="9"/><circle cx="40" cy="26" r="9"/><circle cx="32" cy="40" r="9"/></g></svg>`;
+function robot(a,b,acc){return `<svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Робот суреті"><defs><linearGradient id="g${acc}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="300" height="300" fill="url(#g${acc})"/><circle cx="60" cy="60" r="90" fill="#fff" opacity=".05"/><rect x="82" y="190" width="136" height="120" rx="48" fill="#e9eeea"/><rect x="95" y="84" width="110" height="104" rx="38" fill="#f4f6f3"/><rect x="108" y="108" width="84" height="48" rx="24" fill="#16221d"/><circle cx="132" cy="132" r="9" fill="${acc}"/><circle cx="168" cy="132" r="9" fill="${acc}"/><rect x="146" y="58" width="8" height="28" rx="4" fill="#cfd6d1"/><circle cx="150" cy="54" r="9" fill="${acc}"/><rect x="72" y="118" width="14" height="40" rx="7" fill="#cfd6d1"/><rect x="214" y="118" width="14" height="40" rx="7" fill="#cfd6d1"/></svg>`}
+
+/* ============ күй ============ */
+const DEMO={name:'Сәкен Дадабаев',email:'demo@brainbox.kz',pass:'Brain2026',phone:'+7 700 000 0000'};
+let users=store.get('users',null); if(!users){users=API_BASE?[]:[DEMO];store.set('users',users)}
+let session=store.get('session',null); // email
+let chats=[];
+let settings=Object.assign({notif:true,sound:false,dark:false,scale:1,ai:{provider:'gemini',key:'',model:''}},store.get('settings',{}));
+if(!settings.ai)settings.ai={provider:'gemini',key:'',model:''};
+let pro=false;
+let cards=[];
+const TX=[['Жаттығу залы','Спорт','−40.99','dumb',0],['Al-Bank','Аударым','+460.00','card',1],['McDonald','Тамақ','−34.10','bag',0],['Ақша','Түсім','+320.19','card',1],['Facebook жарнамасы','Жарнама','−290.00','at',0]];
+let selCard=1, chat=null, streaming=null, editIdx=null, sheet=null;
+const DEMO_CARDS=[
+ {id:1,name:'Жеке Mastercard',last:'1411',exp:'12/28',bal:1078.00,alt:false,online:true,withdraw:true,contactless:true},
+ {id:2,name:'Платина Mastercard',last:'0767',exp:'05/29',bal:2460.50,alt:true,online:true,withdraw:false,contactless:true}];
+const uk=k=>k+':'+(session||'guest');
+function loadUser(){chats=store.get(uk('chats'),[]);pro=store.get(uk('pro'),false);cards=store.get(uk('cards'),session&&session!==DEMO.email?[]:DEMO_CARDS.map(c=>({...c})))}
+function moveUser(oldE,newE){for(const k of ['chats','pro','cards']){const d=store.get(k+':'+oldE,undefined);if(d!==undefined)store.set(k+':'+newE,d)}}
+async function hashPass(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
+loadUser();
+if(API_BASE&&tokenGet()){api('/api/me',null,tokenGet().t).then(j=>{if(j.email===session){pro=!!j.pro;store.set(uk('pro'),pro)}}).catch(()=>{})}
+const me=()=>users.find(u=>u.email===session)||DEMO;
+const first=()=>me().name.split(' ')[0];
+const save=()=>store.set(uk('chats'),chats);
+function applySettings(){document.documentElement.dataset.theme=settings.dark?'dark':'light';document.documentElement.style.setProperty('--fs',settings.scale);store.set('settings',settings)}
+
+/* ============ маршрутизация ============ */
+const phone=$('#phone'), tabbar=$('#tabbar');
+const TABS=[['home','Басты','home'],['helpers','Көмекшілер','compass'],['history','Тарих','clock'],['profile','Профиль','user']];
+let stack=[], R={}, S={}, ST={};
+function mount(id){let el=$('#s-'+id);if(!el){el=document.createElement('section');el.className='screen';el.id='s-'+id;el.setAttribute('aria-label',id);phone.insertBefore(el,tabbar)}return el}
+const AUTH=['splash','onb','welcome','register','phone','otp','login','forgot','newpass'];
+let curTab='home';
+function sideHtml(){
+  const rec=chats.slice(0,7);
+  return `<div class="side-head">${logo()}<b>BrainBox</b></div><button class="btn pri side-new" data-act="newchat">${ic('plus')} Жаңа чат</button>`
+   +TABS.map(x=>`<button data-tab="${x[0]}" ${x[0]===curTab?'aria-current="page"':''}>${ic(x[2])}<span>${x[1]}</span></button>`).join('')
+   +`<div class="side-recent"><small>Соңғы әңгімелер</small>${rec.map(c=>`<button data-act="openchat" data-id="${c.id}">${esc(c.title)}</button>`).join('')||'<em>Әзірге жоқ</em>'}</div>`;
+}
+function refreshSide(){tabbar.innerHTML=sideHtml()}
+function show(id){
+  $$('.screen').forEach(s=>{s.classList.remove('active');s.innerHTML=''});
+  const el=mount(id); el.innerHTML=R[id](); el.classList.add('active');
+  const t=TABS.find(x=>x[0]===id); if(t)curTab=id;
+  const auth=AUTH.includes(id);
+  tabbar.classList.toggle('show',!!t); phone.classList.toggle('app',!auth); el.classList.toggle('auth',auth);
+  refreshSide();
+  S[id]&&S[id](el); const h=$('h1,h2',el); h&&h.setAttribute('tabindex','-1');
+}
+function go(id){ stack.push(id); show(id) }
+function back(){ if(stack.length>1){stack.pop(); show(stack[stack.length-1])} else go(session?'home':'welcome') }
+function reset(id){stack=[id];show(id)}
+function toast(m){$('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;phone.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function closeSheet(){ $('.scrim')?.remove(); sheet=null }
+function openSheet(html,mid){closeSheet();const d=document.createElement('div');d.className='scrim'+(mid?' mid':'');d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;d.addEventListener('click',e=>{if(e.target===d)closeSheet()});phone.appendChild(d);sheet=d;$('button',d)?.focus()}
+function confirmBox(title,text,okLabel,onOk){openSheet(`<h3>${title}</h3><p>${text}</p><div class="stack"><button class="btn danger" id="ok">${okLabel}</button><button class="btn" id="no">Бас тарту</button></div>`,true);$('#ok').onclick=()=>{closeSheet();onOk()};$('#no').onclick=closeSheet}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+
+const hdr=(t,right='')=>`<header class="top"><button class="icb" data-back aria-label="Артқа">${ic('back')}</button><h2>${t}</h2>${right}</header>`;
+function field(o){return `<div class="field" data-f="${o.id}"><label for="${o.id}">${o.label}</label><div class="inp">${ic(o.icon)}<input id="${o.id}" name="${o.id}" type="${o.type||'text'}" placeholder="${o.ph||''}" autocomplete="${o.ac||'off'}" ${o.mode?`inputmode="${o.mode}"`:''} ${o.max?`maxlength="${o.max}"`:''} required>${o.type==='password'?`<button type="button" class="eye" data-act="eye" aria-label="Құпиясөзді көрсету">${ic('eye')}</button>`:''}</div><p class="err" id="${o.id}-e" role="alert"></p>${o.hint?`<p class="hint">${o.hint}</p>`:''}</div>`}
+const social=()=>API_BASE?'':`<div class="sep">Немесе басқа тәсілмен</div><div class="row2"><button type="button" class="btn out" data-act="social">Google</button><button type="button" class="btn out" data-act="social">Facebook</button></div>`;
+function setErr(id,msg){const f=$(`[data-f="${id}"]`);if(!f)return;f.classList.toggle('bad',!!msg);$('.err',f).textContent=msg||'';const i=$('input',f);i&&i.setAttribute('aria-invalid',!!msg)}
+function formErr(form,msg){const e=$('.formerr',form);if(e){e.textContent=msg||'';e.classList.toggle('show',!!msg)}}
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const passStrength=v=>(v.length>=8?1:0)+(/[A-Za-zА-Яа-яӘәҒғҚқҢңӨөҰұҮүІіҺһ]/.test(v)&&/\d/.test(v)?1:0)+(/[^\w\s]|[A-Z]/.test(v)&&v.length>=10?1:0);
+
+/* ============ ЖИ жауаптары (демо) ============ */
+const KB=[
+{k:['квант'],a:['Кванттық есептеу — ақпаратты кәдімгі биттердің орнына кубиттермен өңдейтін есептеу тәсілі.','','1. Суперпозиция: кубит бір уақытта 0 және 1 күйінің қосындысында бола алады.','2. Шырмалу: кубиттер бір-бірімен байланысып, күйі бірге өзгереді.','3. Интерференция: дұрыс жауаптың ықтималдығы артып, қате жауаптар әлсірейді.','','Қазір кванттық компьютерлер шифрлау, молекулаларды модельдеу және оңтайландыру есептері үшін зерттеліп жатыр.']},
+{k:['imdb','фильм','кино'],a:['IMDb рейтингі бойынша жиі аталатын үздік фильмдер (рейтинг уақыт өте өзгеріп тұрады):','','1. «Шоушенктен құтылу» (1994)','2. «Бас әке» (1972)','3. «Қараңғы рыцарь» (2008)','4. «Бас әке 2» (1974)','5. «12 ашулы адам» (1957)','6. «Шиндлер тізімі» (1993)','7. «Қиыршық роман» (1994)','8. «Сақиналар әміршісі: Патшаның оралуы» (2003)','','Қай жанр ұнайтынын айтсаңыз, нақтырақ ұсыныс беремін.']},
+{k:['tiktok','тикток'],a:['TikTok — қысқа бейнелерге арналған әлеуметтік желі. Оны қытайлық ByteDance компаниясы құрған.','','• 2016: Қытайда Douyin ретінде іске қосылды.','• 2017: халықаралық нұсқасы TikTok атауымен шықты.','• 2018: Musical.ly-мен біріктірілді.','','Лента «Саған арналған» алгоритмі арқылы құрылады: көру уақыты, лайктар және жазылымдар ескеріледі. Қауіпсіздік үшін профильді жабық ету және жасына сай шектеулерді қосу ұсынылады.']},
+{k:['telegram','телеграм'],a:['Telegram — 2013 жылы Павел және Николай Дуровтар құрған мессенджер.','','• Бұлттық сақтау: хабарламалар барлық құрылғыда қолжетімді.','• Арналар, топтар және боттар.','• «Құпия чат» режимі соңынан-соңына дейін шифрланады.','','Қауіпсіздік үшін екі сатылы растауды қосып қойған дұрыс.']},
+{k:['twitter','твиттер',' x '],a:['X (бұрынғы Twitter) — қысқа жазбалар мен жаңалықтарға бағытталған желі.','','• Жазба — «пост», бөлісу — «репост».','• Тақырыптар хэштегтермен жиналады.','• Лентаны «Саған арналған» және «Жазылымдар» деп бөлуге болады.','','Қай мақсатта қолданғыңыз келетінін айтсаңыз, профильді баптауға көмектесемін.']},
+{k:['жаттығу','зал','спорт'],a:['Жаттығу залына жаңадан келгендерге қарапайым жоспар:','','1. Аптасына 3 рет, әр жаттығу 45–60 минут.','2. Әр жаттығу 5–10 минут жылыну мен созылумен басталады.','3. Негізгі қозғалыстар: отыру, итеру, тарту, планка.','4. Салмақты емес, техниканы бірінші орынға қойыңыз.','5. Ұйқы мен су режимін ұстаныңыз.','','Ауырсыну немесе созылмалы ауру болса, алдымен дәрігермен кеңесіңіз.']},
+{k:['футбол'],a:['Футбол бойынша жаңадан бастаушыға негіздер:','','• Команда: 11 ойыншы, матч 2 таймнан тұрады (45 + 45 минут).','• Негізгі позициялар: қақпашы, қорғаушы, жартылай қорғаушы, шабуылшы.','• Фол, офсайд және пенальти — ең жиі кездесетін ережелер.','','Қай мәселе қызық екенін айтыңыз: ереже, тактика немесе жаттығу.']},
+{k:['баскетбол'],a:['Баскетбол — екі команда, әрқайсысында 5 ойыншы, мақсат — добты қарсыластың себетіне салу.','','• Жақсы лақтыру: 1 ұпай, дөңгелек доғадан іш: 2, доғадан тыс: 3 ұпай.','• Дриблинг, пас және лақтыру — негізгі үш дағды.','','Үйде жаттығу жоспарын құрып берейін бе?']},
+{k:['ұйқы','ұйықта'],a:['Ұйқыны жақсартуға көмектесетін қарапайым қадамдар:','','1. Күнде бір уақытта жатып, бір уақытта тұрыңыз.','2. Ұйқыдан 1 сағат бұрын экрандарды азайтыңыз.','3. Түстен кейін кофеинді шектеңіз.','4. Бөлме салқын, қараңғы және тыныш болсын.','5. Күндізгі жеңіл қозғалыс түнгі ұйқыны жақсартады.','','Ұйқы үнемі бұзылса, маманға көрінген жөн.']},
+{k:['денсаулық','су ішу','дәрі','витамин'],a:['Күнделікті денсаулық үшін негізгі принциптер:','','• Су: күніне шамамен 1,5–2 литр (жеке қажеттілікке қарай).','• Қозғалыс: аптасына кемінде 150 минут орташа белсенділік.','• Тамақ: көкөніс, ақуыз және толық дәнді өнімдер.','• Ұйқы: ересекке 7–9 сағат.','','Мен дәрігер емеспін. Диагноз немесе дәрі-дәрмек туралы мәселені мамандарға қойыңыз.']},
+{k:['идея','ой'],a:['Идея табу үшін 3 жылдам әдіс:','','1. «Қалай болса…?» — шектеулерді алып тастап, 10 нұсқа жазыңыз.','2. Мәселені кері аударыңыз: «Қалай нашарлатамыз?» — содан кейін керісінше жасаңыз.','3. 2 түрлі саланы біріктіріңіз (мысалы, оқу + ойын).','','Қай тақырыпта идея керек екенін айтсаңыз, нақты мысал беремін.']}
+];
+function answer(q,ctx,variant){
+  const s=' '+q.toLowerCase()+' ';
+  let hit=KB.find(e=>e.k.some(k=>s.includes(k)));
+  if(!hit&&ctx){const t=' '+ctx.title.toLowerCase()+' ';hit=KB.find(e=>e.k.some(k=>t.includes(k)))}
+  let lines=hit?hit.a:['Сұрағыңызды түсіндім: «'+q.trim().slice(0,80)+'».','','Бұл — демо-нұсқа, нақты ЖИ моделіне қосылмаған, сондықтан белгілі тақырыптарға ғана жауап беремін. Мысалы: кванттық есептеу, фильмдер, TikTok, Telegram, жаттығу, ұйқы, денсаулық, идея табу.','','Нақты ЖИ қосу үшін: Профиль → Баптаулар → «ЖИ-ге қосылу» бөліміне API кілтін енгізіңіз.'];
+  if(variant) lines=lines.slice(0,Math.min(lines.length,4)).concat(['','(Қысқаша нұсқа. Толығырақ керек болса, «қалай?» деп сұраңыз.)']);
+  return lines.join('\n');
+}
+const SUGG=['Кванттық есептеу дегеніміз не?','Жаңа идея табуға көмектес','IMDb бойынша үздік фильмдер қандай?','Жаттығу залына қалай бастау керек?','Ұйқы режимін қалай жақсартуға болады?'];
+const TOPICS={
+ social:{label:'Әлеуметтік желілер',items:[['TikTok','Қысқа бейнелер әлемі','music'],['Telegram','Мессенджер және арналар','plane'],['Twitter','Жаңалықтар және пікірлер','at']]},
+ health:{label:'Денсаулық',items:[['Дәрі-дәрмек','Негізгі ақпарат және ескертулер','pill'],['Күтім','Күнделікті денсаулық әдеттері','leaf'],['Ұйқы','Ұйқы режимін жақсарту','moon']]},
+ sport:{label:'Спорт',items:[['Футбол','Ережелер және тактика','ball'],['Жаттығу залы','Бастаушыға жоспар','dumb'],['Баскетбол','Дағдылар және ойын','ball']]}
+};
+const topicSugg=t=>[`${t} туралы қысқаша түсіндіріп бер`,`${t} бойынша бастаушыға кеңес`,`${t} туралы қызықты деректер`,`${t} бойынша жиі қателер қандай?`,`${t} туралы келесі қадамдар`];
+
+/* ============ ЭКРАНДАР ============ */
+R.splash=()=>`<div class="center-screen">${logo('big')}<h1>BrainBox</h1><div class="loadbar" role="progressbar" aria-label="Жүктелуде"><i></i></div><small style="color:var(--muted)">Жүктелуде…</small></div>`;
+S.splash=()=>setTimeout(()=>{if(stack[stack.length-1]!=='splash')return;session&&users.find(u=>u.email===session)?reset('home'):reset('onb')},1900);
+
+let onbI=0;
+const ONB=[['Болашақтың мүмкіндігін ашыңыз','Жасанды интеллект қазақ тілінде сұрақтарыңызға жауап беріп, күнделікті ісіңізде көмектеседі.',['#2f3b35','#0f1914','#7BE0B0']],
+ ['Өзіңізге жақын көмекшіні таңдаңыз','Белгілі тақырыптар бойынша дайын көмекшілер: әлеуметтік желі, денсаулық, спорт және тағы басқалар.',['#5b6770','#161c20','#8FD3FF']],
+ ['Ойыңызға жаңа серпін беріңіз','Идеяларыңызды талқылап, жаңа қырынан қарауға көмектесетін серіктес.',['#6f7f71','#1f2a22','#F3D36B']]];
+R.onb=()=>{const d=ONB[onbI];return `<div class="onb-meta" style="padding:6px 20px"><span>0${onbI+1}/03</span><button class="link" data-act="skip">Өткізіп жіберу</button></div><div class="body"><div class="onb-art">${robot(d[2][0],d[2][1],d[2][2])}</div><div class="dots" aria-hidden="true">${ONB.map((_,i)=>`<i class="${i===onbI?'on':''}"></i>`).join('')}</div><h1>${d[0]}</h1><p class="sub">${d[1]}</p></div><div style="padding:0 20px 24px"><button class="btn pri" data-act="onbnext">${onbI<2?'Әрі қарай':'Бастау'}</button></div>`};
+R.welcome=()=>`<div class="body" style="display:flex;flex-direction:column;justify-content:center"><div class="center">${logo('big')}<h1 style="margin-top:18px">BrainBox-қа қош келдіңіз</h1><p class="sub">Сұрақ қойыңыз — түсінеміз,<br>идеядан — жаңа мүмкіндік.</p></div><div class="stack" style="margin-top:28px"><button class="btn pri" data-go="register">Аккаунт ашу</button><button class="btn out" data-go="login">Кіру</button></div>${social()}<p class="hint center" style="margin-top:16px">Жалғастыра отырып, қызмет көрсету шарттарымен келісесіз.</p></div>`;
+R.register=()=>`${hdr('Тіркелу')}<div class="body"><span class="chip-ic" style="width:44px;height:44px">${ic('spark')}</span><h1>Өзіңізге арналған аккаунт ашыңыз</h1><p class="sub">BrainBox-ты пайдалану үшін бірнеше дерек жеткілікті.</p><form data-form="register" novalidate>${field({id:'rn',label:'Толық аты-жөніңіз',icon:'user',ph:'Атыңыз бен тегіңізді енгізіңіз',ac:'name'})}${field({id:'re',label:'Электрондық пошта',icon:'mail',ph:'Поштаңызды енгізіңіз',type:'email',ac:'email'})}${field({id:'rp',label:'Құпиясөз',icon:'lock',ph:'Құпиясөз ойлап табыңыз',type:'password',ac:'new-password',hint:'Кемінде 8 таңба, әріп және сан болсын'})}<div class="meter" data-s="0" id="meter" aria-hidden="true"><i></i><i></i><i></i></div><p class="formerr" role="alert"></p><button class="btn" type="submit" style="margin-top:18px">Тіркелу</button></form><p class="center" style="margin-top:14px">Аккаунтыңыз бар ма? <button class="link" data-go="login">Кіру</button></p>${social()}</div>`;
+R.phone=()=>`${hdr('Телефонды қосу')}<div class="body">${logo()}<h1 style="margin-top:14px">Телефон нөміріңізді енгізіңіз</h1><p class="sub">Нөміріңізді растау үшін SMS арқылы код жібереміз.</p><form data-form="phone" novalidate>${field({id:'ph',label:'Телефон нөмірі',icon:'phone',ph:'+7 000 000 0000',type:'tel',mode:'tel',ac:'tel',max:16})}<p class="formerr" role="alert"></p><button class="btn" type="submit" style="margin-top:18px">Растау кодын алу</button><button class="btn out" type="button" data-back style="margin-top:10px">Кейінірек</button></form></div>`;
+R.otp=()=>{const o=ST.otp;return `${hdr(o.title)}<div class="body"><span class="chip-ic">${ic(o.icon)}</span><h1>${o.h}</h1><p class="sub">${o.text}<br><b style="color:var(--ink)">${esc(o.target)}</b></p><form data-form="otp" novalidate><div class="otp" id="otp" role="group" aria-label="4 таңбалы код">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="${i+1}-таңба" autocomplete="${i?'off':'one-time-code'}">`).join('')}</div><p class="err center" id="otp-e" role="alert" style="display:none"></p><p class="hint center">Демо-код: <b>${o.code}</b></p><button class="btn" type="submit" style="margin-top:20px">Жалғастыру</button><button class="btn out" type="button" id="resend" style="margin-top:10px" disabled>Кодты қайта жіберу (30)</button></form></div>`};
+
+R.login=()=>`${hdr('Аккаунтқа кіру')}<div class="body">${logo()}<h1 style="margin-top:14px">Қайта оралғаныңызға қуаныштымыз</h1><p class="sub">Аккаунтқа кіру үшін поштаңыз бен құпиясөзді енгізіңіз.</p><form data-form="login" novalidate>${field({id:'le',label:'Электрондық пошта',icon:'mail',ph:'Поштаңызды енгізіңіз',type:'email',ac:'email'})}${field({id:'lp',label:'Құпиясөз',icon:'lock',ph:'Құпиясөзді енгізіңіз',type:'password',ac:'current-password'})}<p class="formerr" role="alert"></p><button class="btn" type="submit" style="margin-top:18px">Кіру</button></form><p class="center" style="margin-top:12px"><button class="link" data-go="forgot">Құпиясөзді ұмыттыңыз ба?</button></p><p class="center" style="margin-top:8px">Аккаунт жоқ па? <button class="link" data-go="register">Тіркелу</button></p><div class="card" style="margin-top:14px">${API_BASE?'':`<small style="color:var(--muted)">Демо аккаунт: <b>demo@brainbox.kz</b> / <b>Brain2026</b></small><button class="btn out sm" style="margin-top:8px" data-act="fillDemo">Демо деректерді толтыру</button>`}</div>${social()}</div>`;
+R.forgot=()=>`${hdr('Құпиясөзді қалпына келтіру')}<div class="body">${logo()}<h1 style="margin-top:14px">Құпиясөзді қалпына келтіру</h1><p class="sub">Растау кодын қайда жіберейік?</p><form data-form="forgot" novalidate><div class="stack" style="margin-top:16px" role="radiogroup" aria-label="Растау тәсілі"><label class="li" style="cursor:pointer"><span class="chip-ic">${ic('mail')}</span><span class="t"><b>Электрондық пошта</b><small>Код поштаңызға келеді</small></span><input type="radio" name="via" value="email" checked></label><label class="li" style="cursor:pointer"><span class="chip-ic">${ic('phone')}</span><span class="t"><b>Телефон</b><small>Код SMS арқылы келеді</small></span><input type="radio" name="via" value="phone"></label></div>${field({id:'fe',label:'Поштаңыз немесе телефоныңыз',icon:'mail',ph:'demo@brainbox.kz'})}<p class="formerr" role="alert"></p><button class="btn ready" type="submit" style="margin-top:18px">Жалғастыру</button></form></div>`;
+R.newpass=()=>`${hdr('Құпиясөзді жаңарту')}<div class="body">${logo()}<h1 style="margin-top:14px">Жаңа құпиясөз орнатыңыз</h1><p class="sub">Аккаунтыңыздың қауіпсіздігі үшін күшті құпиясөз таңдаңыз.</p><form data-form="newpass" novalidate>${field({id:'np1',label:'Жаңа құпиясөз',icon:'lock',ph:'Құпиясөзді енгізіңіз',type:'password',ac:'new-password'})}<div class="meter" data-s="0" id="meter" aria-hidden="true"><i></i><i></i><i></i></div>${field({id:'np2',label:'Құпиясөзді қайталаңыз',icon:'lock',ph:'Қайта енгізіңіз',type:'password',ac:'new-password'})}<div class="card" style="margin-top:14px"><b>Құпиясөз талаптары</b><p class="hint">Кемінде 8 таңба · әріп және сан · үлкен әріп болса, күшті</p></div><p class="formerr" role="alert"></p><button class="btn" type="submit" style="margin-top:18px">Құпиясөзді сақтау</button></form></div>`;
+
+R.home=()=>{const rec=chats.slice(0,3);return `<div class="body pb"><p class="sub" style="margin:8px 0 0">BrainBox</p><h1 style="margin-top:4px">Сәлем, ${esc(first())}!<br>Бүгін не ойлаймыз?</h1><div class="hero" style="margin-top:18px">${logo()}<h3>Ойыңызға серік</h3><p>Сұрақ қойыңыз — жауап беруге дайынбыз.</p><button class="btn pri" data-act="newchat" style="margin-top:8px">Жаңа чат бастау</button></div><div class="sec"><h3>Неден бастаймыз?</h3><button data-tab="helpers">Барлығы</button></div><div class="tiles"><button class="tile" data-act="ask" data-q="Күрделі ойды қарапайым тілмен түсіндіріп бер"><span class="chip-ic">${ic('bulb')}</span><b>Күрделі ойды түсіну</b><small>Қарапайым тілмен</small></button><button class="tile" data-act="ask" data-q="Жаңа идея табуға көмектес"><span class="chip-ic">${ic('spark')}</span><b>Жаңа идея табу</b><small>Бірге ойлайық</small></button></div><div class="sec"><h3>Соңғы әңгімелер</h3><button data-tab="history">Тарих</button></div>${rec.length?rec.map(c=>`<button class="li" data-act="openchat" data-id="${c.id}"><span class="chip-ic">${ic('msg')}</span><span class="t"><b>${esc(c.title)}</b><small>${esc(when(c.ts))}</small></span>${ic('chev')}</button>`).join(''):`<p class="empty">Әзірге әңгіме жоқ. Бірінші чатыңызды бастаңыз!</p>`}</div>`};
+function when(ts){const d=new Date(ts),n=new Date();const t=d.toLocaleTimeString('kk-KZ',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?'Бүгін, '+t:d.toLocaleDateString('kk-KZ',{day:'numeric',month:'long'})+', '+t}
+
+R.chat=()=>`${hdr(esc(chat.ctx?chat.ctx.title:'BrainBox'),`<button class="icb" data-act="chatmenu" aria-label="Мәзір">${ic('dots')}</button>`)}<div class="chat-body" id="msgs" aria-live="polite"></div><form class="composer" data-form="compose"><div class="box"><textarea id="ci" rows="1" placeholder="Хабарлама жазыңыз…" aria-label="Хабарлама"></textarea><button class="send" type="submit" id="sendb" aria-label="Жіберу" disabled>${ic('up')}</button></div><p class="note">${settings.ai.key?'ЖИ қосулы ('+(settings.ai.provider==='claude'?'Claude':'Gemini')+'). Қателесуі мүмкін, маңызды ақпаратты тексеріңіз.':'Демо режим. <button type="button" class="link" data-go="settings">Нақты ЖИ қосу</button>'}</p></form>`;
+S.chat=()=>{renderMsgs();const ci=$('#ci');ci.addEventListener('input',()=>{ci.style.height='auto';ci.style.height=Math.min(ci.scrollHeight,110)+'px';syncSend()});ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('[data-form=compose]').requestSubmit()}});if(!chat.msgs.length)ci.focus()};
+function syncSend(){const b=$('#sendb');if(!b)return;if(streaming){b.disabled=false;b.innerHTML=ic('stop');b.setAttribute('aria-label','Тоқтату')}else{b.innerHTML=ic('up');b.setAttribute('aria-label','Жіберу');b.disabled=!$('#ci').value.trim()}}
+function updateLive(){const el=streaming&&streaming.shown?$('#msgs .msg:last-child .tx'):null;if(el&&streaming.i===chat.msgs.length-1){el.innerHTML=md(streaming.shown);const box=$('#msgs');if(box)box.scrollTop=box.scrollHeight;return}renderMsgs()}
+function renderMsgs(){
+  const box=$('#msgs');if(!box)return;
+  if(!chat.msgs.length){const c=chat.ctx;box.innerHTML=`<div class="center" style="padding:14px 0 16px">${logo()}<h1 style="font-size:1.35em;margin-top:12px">${c?esc(c.title)+' туралы бірге ойланайық':'Ойыңыз неден басталады?'}</h1><p class="sub">${c?esc(c.sub):'Сұрақ қойыңыз, көмектесеміз. Жаңа идея табыңыз.'}</p></div>${(c?topicSugg(c.title):SUGG).map(q=>`<button class="suggest" data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}`;return}
+  const last=chat.msgs.length-1;
+  box.innerHTML=chat.msgs.map((m,i)=>{
+    if(m.role==='u'){
+      if(editIdx===i)return `<div class="msg"><div class="who"><span class="av">${ic('user')}</span>Сіз</div><textarea id="edt" aria-label="Хабарламаны өңдеу">${esc(m.text)}</textarea><div class="row2" style="margin-top:10px"><button class="btn pri sm" data-act="editsave" style="width:100%">Сақтау және жіберу</button><button class="btn sm" data-act="editcancel" style="width:100%">Бас тарту</button></div></div>`;
+      return `<div class="msg"><div class="who"><span class="av">${ic('user')}</span>Сіз<span class="sp"></span><button data-act="edit" data-i="${i}" aria-label="Хабарламаны өңдеу">${ic('edit')}</button></div><div class="tx">${esc(m.text)}</div></div>`}
+    const live=streaming&&streaming.i===i; const txt=live?streaming.shown:m.text;
+    return `<div class="msg ai"><div class="who"><span class="av">${ic('spark')}</span>BrainBox</div>${live&&!txt?'<div class="typing" aria-label="Жауап жазылуда"><i></i><i></i><i></i></div>':`<div class="tx">${md(txt)}</div>`}${live?'':`<div class="acts"><button data-act="copymsg" data-i="${i}" aria-label="Көшіру">${ic('copy')}</button><button data-act="sharemsg" aria-label="Бөлісу">${ic('share')}</button></div>`}</div>`}).join('')
+   +(!streaming&&chat.msgs[last].role==='a'?`<button class="btn out sm regen" data-act="regen">${ic('refresh')} Жауапты қайта құру</button>`:'');
+  box.scrollTop=box.scrollHeight;
+}
+function persist(){if(!chat.msgs.length)return;if(!chat.id)chat.id=Date.now();chat.ts=Date.now();const first=chat.msgs.find(m=>m.role==='u');chat.title=chat.ctx?chat.ctx.title+': '+first.text.slice(0,28):first.text.slice(0,48);const i=chats.findIndex(c=>c.id===chat.id);const copy=JSON.parse(JSON.stringify(chat));if(i>=0)chats.splice(i,1);chats.unshift(copy);save();refreshSide()}
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[*-] /gm,'• ');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function luhn(s){let sum=0,dbl=false;for(let i=s.length-1;i>=0;i--){let d=+s[i];if(dbl){d*=2;if(d>9)d-=9}sum+=d;dbl=!dbl}return sum%10===0}
+function buildHistory(upTo){const out=[];chat.msgs.slice(0,upTo).forEach(m=>{if(m.role==='a'&&(!m.text||m.text.startsWith('⚠️')))return;const role=m.role==='u'?'user':'assistant';if(out.length&&out[out.length-1].role===role)out[out.length-1].text+='\n\n'+m.text;else out.push({role,text:m.text})});while(out.length&&out[0].role!=='user')out.shift();return trimHistory(out)}
+const HIST_LIMIT=12000;
+function trimHistory(out){let sum=0,k=out.length-1;for(let i=out.length-1;i>=0;i--){sum+=out[i].text.length;if(sum>HIST_LIMIT)break;k=i}const t=out.slice(k);while(t.length&&t[0].role!=='user')t.shift();return t}
+function sysPrompt(){return 'Сен BrainBox — қазақ тіліндегі жасанды интеллект көмекшісісің. Әрдайым қазақ тілінде, түсінікті әрі қысқа жауап бер (қажет болса нөмірленген тізім қолдан). Қолданушы басқа тілде жазса, сол тілде жауап бер. Медициналық және құқықтық сұрақтарда маманға жүгінуді ескерт.'+(chat&&chat.ctx?` Әңгіме тақырыбы: «${chat.ctx.title}».`:'')}
+async function askAI(msgs,signal){
+  const ai=settings.ai,sys=sysPrompt();let r,j;
+  if(!ai.key&&API_BASE){const tk=tokenGet();if(!tk)throw new Error('Алдымен аккаунтқа кіріңіз');const jj=await api('/api/ai/chat',{system:sys,messages:msgs.map(m=>({role:m.role,content:m.text}))},tk.t);return jj.text}
+  if(ai.provider==='claude'){
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:ai.model||'claude-haiku-5-5',max_tokens:1024,system:sys,messages:msgs.map(m=>({role:m.role,content:m.text}))})});
+    j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Object.assign(new Error(j.error&&j.error.message||r.statusText),{status:r.status});
+    return (j.content||[]).map(c=>c.text||'').join('').trim();
+  }
+  const call=async model=>{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.replace(/^models\//,''))+':generateContent',{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]}))})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Object.assign(new Error(j.error&&j.error.message||r.statusText),{status:r.status});
+    const c=j.candidates&&j.candidates[0];return ((c&&c.content&&c.content.parts)||[]).map(x=>x.text||'').join('').trim();
+  };
+  const RETRY=[429,500,502,503,504];
+  const retry=async m=>{let d=1200;for(let k=0;;k++){try{return await call(m)}catch(e){if(k>=2||!RETRY.includes(e.status))throw e;await sleep(d*(0.5+Math.random()*0.5));d*=2}}};
+  if(ai.model)return retry(ai.model);
+  const pick=async()=>{const l=await pickGemini(ai.key,signal);ai.auto=l[0];ai.alts=l.slice(1,4);store.set('settings',settings)};
+  if(!ai.auto)await pick();
+  const tryList=async()=>{let last;for(const m of [ai.auto,...(ai.alts||[])]){try{return await retry(m)}catch(e){last=e;if(![404,...RETRY].includes(e.status))throw e}}throw last};
+  try{return await tryList()}catch(e){if(e.status===404||e.status===400){await pick();return tryList()}throw e}
+}
+async function pickGemini(key,signal){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{signal,headers:{'x-goog-api-key':key}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error&&j.error.message||r.statusText),{status:r.status});
+  const bad=/(image|tts|embed|live|audio|thinking|exp|robotics|computer|vision|learnlm|gemma|nano|banana|aqa|imagen|veo|lite|customtools)/i;
+  const list=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini-[\d.]+-flash/i.test(m.name)&&!bad.test(m.name));
+  const score=m=>{const v=parseFloat((m.name.match(/gemini-([\d.]+)-flash/i)||[0,0])[1]);return v*10+(/preview/i.test(m.name)?0:1)};
+  list.sort((x,y)=>score(y)-score(x));
+  if(!list.length)throw Object.assign(new Error('Бұл кілтке қолжетімді Gemini моделі табылмады'),{status:404});
+  return list.map(m=>m.name.replace(/^models\//,''));
+}
+function errText(e){const s=e.status,m=e.message?' ('+e.message.slice(0,110)+')':'';if(s===400||s===401||s===403)return 'API кілті қате немесе рұқсат жоқ. Баптаулардан тексеріңіз.'+m;if(s===404)return 'Модель табылмады. Баптаулардағы модель атауын тексеріңіз.'+m;if(s===429)return 'Сұраныс лимиті таусылды. Біраз күтіп, қайталаңыз.';if(s>=500)return 'ЖИ сервері уақытша қолжетімсіз. Қайталап көріңіз.';return 'Желіге қосыла алмадым. Интернетті тексеріңіз.'}
+async function reply(q,variant){
+  chat.msgs.push({role:'a',text:''});const i=chat.msgs.length-1;
+  const ctl=new AbortController();streaming={i,shown:'',timer:null,ctl};renderMsgs();syncSend();
+  let full;
+  try{
+    if(settings.ai.key||(API_BASE&&tokenGet())){full=await askAI(buildHistory(i),ctl.signal);if(!full)full='⚠️ ЖИ бос жауап қайтарды. Қайта көріңіз.'}
+    else{await sleep(650);full=answer(q,chat.ctx,variant)}
+  }catch(err){if(err.name==='AbortError')return;full='⚠️ '+errText(err)}
+  if(!streaming||streaming.ctl!==ctl)return;
+  chat.msgs[i].text=full;
+  const words=full.split(/(\s+)/);let n=0;
+  streaming.timer=setInterval(()=>{if(!streaming||streaming.ctl!==ctl){return}n+=4;streaming.shown=words.slice(0,n).join('');if(n>=words.length)finish();else updateLive()},24);
+}
+function finish(stopped){if(!streaming)return;clearInterval(streaming.timer);streaming.ctl&&streaming.ctl.abort();const m=chat.msgs[streaming.i];if(stopped){if(streaming.shown&&m.text)m.text=streaming.shown+'…';else chat.msgs.splice(streaming.i,1)}streaming=null;persist();renderMsgs();syncSend()}
+function send(text){text=text.trim();if(!text||streaming)return;chat.msgs.push({role:'u',text});persist();renderMsgs();reply(text)}
+function openChat(ctx,seed){chat={id:null,ctx:ctx||null,msgs:[]};editIdx=null;streaming=null;go('chat');if(seed)send(seed)}
+
+R.helpers=()=>{const f=ST.hf||'all';const keys=f==='all'?Object.keys(TOPICS):[f];return `<div class="body pb"><h1 style="margin-top:8px">Әр ойға — өз көмекшісі</h1><p class="sub">Тақырыпты таңдаңыз, бірге ойланайық.</p><div class="pills" role="tablist" style="margin-top:14px">${[['all','Барлығы'],['social','Әлеуметтік'],['health','Денсаулық'],['sport','Спорт']].map(t=>`<button role="tab" aria-selected="${f===t[0]}" data-act="hf" data-f="${t[0]}">${t[1]}</button>`).join('')}</div>${keys.map(k=>{const T=TOPICS[k];const open=!(ST.closed||{})[k];return `<button class="acc-h" data-act="acc" data-k="${k}" aria-expanded="${open}">${T.label}${ic('down')}</button>${open?T.items.map(it=>`<button class="li" data-act="topic" data-t="${esc(it[0])}" data-s="${esc(it[1])}"><span class="chip-ic">${ic(it[2])}</span><span class="t"><b>${it[0]}</b><small>${it[1]}</small></span>${ic('chev')}</button>`).join(''):''}`}).join('')}</div>`};
+R.history=()=>{const q=(ST.hq||'').toLowerCase();const list=chats.filter(c=>c.title.toLowerCase().includes(q));const today=new Date().toDateString();const g=[['Бүгін',list.filter(c=>new Date(c.ts).toDateString()===today)],['Бұрын',list.filter(c=>new Date(c.ts).toDateString()!==today)]];
+ return `<div class="body pb"><h1 style="margin-top:8px">Тарих</h1><div class="field" style="margin-top:12px"><div class="inp">${ic('search')}<input id="hs" type="search" placeholder="Әңгімелерді іздеу…" aria-label="Әңгімелерді іздеу" value="${esc(ST.hq||'')}"></div></div>${list.length?g.map(x=>x[1].length?`<div class="sec"><h3>${x[0]}</h3></div>`+x[1].map(c=>`<div class="li"><button class="t" data-act="openchat" data-id="${c.id}" style="text-align:left"><b>${esc(c.title)}</b><small>${esc(when(c.ts))}</small></button><button class="icb" data-act="delchat" data-id="${c.id}" aria-label="Жою">${ic('trash')}</button></div>`).join(''):'').join(''):`<div class="empty">${logo()}<p>${q?'Ештеңе табылмады':'Әзірге әңгіме жоқ'}</p></div>`}<button class="btn pri" data-act="newchat" style="margin-top:16px">Жаңа чат бастау</button></div>`};
+S.history=el=>{const i=$('#hs',el);i.addEventListener('input',()=>{ST.hq=i.value;const p=i.selectionStart;show('history');const n=$('#hs');n.focus();n.setSelectionRange(p,p)})};
+
+R.subscribe=()=>`${hdr('Жазылым')}<div class="body"><h1>Ойыңызға көбірек мүмкіндік</h1><div class="card" style="margin-top:16px"><span class="badge" style="margin:0">Ең танымал</span><div class="price" style="margin-top:8px">$12 <small>/ай</small></div><ul class="feat"><li>${ic('check')}10 000 хабарлама / ай</li><li>${ic('check')}Жылдам жауап және басымдық</li><li>${ic('check')}Шектеусіз тарих</li><li>${ic('check')}Жаңа функцияларға ерте қолжетімділік</li></ul>${pro?`<button class="btn" disabled>Белсенді жазылым</button><button class="btn out" style="margin-top:10px" data-act="unsub">Жазылымнан бас тарту</button>`:`<button class="btn pri" data-act="sub">Жазылуды бастау</button>`}</div><p class="hint center" style="margin-top:14px">Демо: төлем шын мәнінде алынбайды. Қалаған уақытта бас тартуға болады.</p></div>`;
+R.cards=()=>{const c=cards.find(x=>x.id===selCard)||cards[0];return `${hdr('Төлемдер')}<div class="body"><h1 style="font-size:1.35em">Менің карталарым</h1><div class="cardrow" style="margin-top:12px" role="list">${cards.map(x=>`<button class="bcard ${x.alt?'alt':''}" role="listitem" data-act="selcard" data-id="${x.id}" aria-pressed="${x.id===c.id}" aria-label="${esc(x.name)}, соңғы 4 сан ${x.last}"><div class="r"><span>${esc(x.name)}</span><span class="n">•••• ${x.last}</span></div><div class="b">${x.bal.toFixed(2)} USD</div><div class="r"><span>${x.exp}</span><span class="mc"><i></i><i></i></span></div></button>`).join('')}</div><div class="stack" style="margin-top:14px"><button class="li" style="margin:0" data-go="cardset"><span class="chip-ic">${ic('cog')}</span><span class="t"><b>Карта баптаулары</b><small>${esc(c.name)} · •••• ${c.last}</small></span>${ic('chev')}</button><button class="li" data-go="cardadd"><span class="chip-ic">${ic('plus')}</span><span class="t"><b>Карта қосу</b><small>Жаңа карта байлау</small></span>${ic('chev')}</button></div><div class="sec"><h3>Операциялар тарихы</h3></div><div class="card" style="padding:4px 14px">${TX.map(t=>`<div class="tx-i"><span class="chip-ic">${ic(t[3])}</span><span class="t"><b>${t[0]}</b><small>${t[1]}</small></span><span class="${t[4]?'pos':'neg'}">${t[2]}</span></div>`).join('')}</div></div>`};
+R.cardset=()=>{const c=cards.find(x=>x.id===selCard)||cards[0];const sw=(k,t,s)=>`<div class="sw"><span class="t"><b>${t}</b><small>${s}</small></span><button class="tg" role="switch" aria-checked="${!!c[k]}" aria-label="${t}" data-act="cardtg" data-k="${k}"></button></div>`;return `${hdr('Карта баптаулары')}<div class="body"><div class="bcard ${c.alt?'alt':''}"><div class="r"><span>${esc(c.name)}</span><span class="n">•••• ${c.last}</span></div><div class="b">${c.bal.toFixed(2)} USD</div><div class="r"><span>${c.exp}</span><span class="mc"><i></i><i></i></span></div></div><div class="sec"><h3>Карта қолданылуы</h3></div>${sw('online','Онлайн төлемдер','Интернеттегі төлемдерге рұқсат')}${sw('withdraw','Банкоматтан ақша алу','Қолма-қол ақша алуға рұқсат')}${sw('contactless','Қашықтан төлемдер','NFC арқылы төлеу')}<button class="btn out" style="margin-top:8px;color:var(--danger)" data-act="delcard">${ic('trash')} Картаны жою</button></div>`};
+R.cardadd=()=>`${hdr('Карта қосу')}<div class="body"><div class="bcard" id="prev" aria-hidden="true"><div class="r"><span id="pv-n">Жаңа карта</span><span class="n">Mastercard</span></div><div class="b" id="pv-num">•••• •••• •••• ••••</div><div class="r"><span id="pv-h">КАРТА ИЕСІ</span><span id="pv-e">ММ/ЖЖ</span></div></div><form data-form="cardadd" novalidate>${field({id:'cn',label:'Карта нөмірі',icon:'card',ph:'0000 0000 0000 0000',mode:'numeric',max:19,ac:'cc-number'})}${field({id:'ch',label:'Карта иесі',icon:'user',ph:'Аты-жөні (латынша)',ac:'cc-name'})}<div class="row2">${field({id:'cx',label:'Мерзімі',icon:'clock',ph:'ММ/ЖЖ',mode:'numeric',max:5,ac:'cc-exp'})}${field({id:'cv',label:'CVV',icon:'lock',ph:'•••',type:'password',mode:'numeric',max:3,ac:'cc-csc'})}</div><p class="formerr" role="alert"></p><button class="btn" type="submit" style="margin-top:18px">Картаны сақтау</button></form></div>`;
+
+R.profile=()=>{const u=me();return `<div class="body pb"><div class="center" style="padding-top:12px"><div class="avatar" aria-hidden="true">${esc(u.name[0])}</div><h1 style="font-size:1.3em">${esc(u.name)}${pro?'<span class="badge">PRO</span>':''}</h1><p class="sub" style="margin-top:2px">${esc(u.email)}</p></div><div class="card" style="margin:18px 0 12px"><div style="display:flex;justify-content:space-between"><b>Күнделікті лимит</b><small style="color:var(--muted)">${pro?'Шектеусіз':Math.min(20,chats.reduce((a,c)=>a+c.msgs.filter(m=>m.role==='u').length,0))+' / 20'}</small></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="20"><i style="width:${pro?100:Math.min(100,chats.reduce((a,c)=>a+c.msgs.filter(m=>m.role==='u').length,0)*5)}%"></i></div></div>${[['editprofile','user','Профильді өңдеу','Аты-жөні, телефон'],['cards','card','Төлем карталары',cards.length+' карта'],['subscribe','spark','Жазылым',pro?'PRO белсенді':'Тегін жоспар'],['settings','cog','Баптаулар','Тақырып, мәтін өлшемі'],['support','help','Қолдау қызметі','Көмек алу'],['invite','gift','Достарды шақыру','Бонус алыңыз']].map(r=>`<button class="li" data-go="${r[0]}"><span class="chip-ic">${ic(r[1])}</span><span class="t"><b>${r[2]}</b><small>${r[3]}</small></span>${ic('chev')}</button>`).join('')}<button class="btn out" data-act="logout" style="margin-top:8px;color:var(--danger)">${ic('logout')} Аккаунттан шығу</button></div>`};
+R.editprofile=()=>{const u=me();return `${hdr('Профильді өңдеу')}<div class="body"><div class="avatar">${esc(u.name[0])}</div><h1 style="font-size:1.25em;text-align:center">Сіз туралы мәлімет</h1><form data-form="editprofile" novalidate>${field({id:'en',label:'Толық аты-жөні',icon:'user',ph:'Аты-жөніңіз'})}${field({id:'ee',label:'Электрондық пошта',icon:'mail',ph:'Поштаңыз',type:'email'})}${field({id:'ep',label:'Телефон',icon:'phone',ph:'+7 000 000 0000',type:'tel',mode:'tel',max:16})}<p class="formerr" role="alert"></p><button class="btn ready" type="submit" style="margin-top:18px">Өзгерістерді сақтау</button></form></div>`};
+S.editprofile=el=>{const u=me();$('#en',el).value=u.name;$('#ee',el).value=u.email;$('#ep',el).value=u.phone||''};
+R.settings=()=>{const sw=(k,t,s)=>`<div class="sw"><span class="t"><b>${t}</b><small>${s}</small></span><button class="tg" role="switch" aria-checked="${!!settings[k]}" aria-label="${t}" data-act="settg" data-k="${k}"></button></div>`;return `${hdr('Баптаулар')}<div class="body"><h1 style="font-size:1.3em;margin-bottom:12px">Өзіңізге ыңғайлы етіңіз</h1>${sw('notif','Хабарландырулар','Жаңалықтар мен еске салғыштар')}${sw('sound','Дыбыс','Жауап келгенде дыбыс шығару')}${sw('dark','Қараңғы тақырып','Көзге жайлы түнгі режим')}<div class="sw" style="display:block"><b>Мәтін өлшемі</b><small style="display:block;color:var(--muted);margin:2px 0 6px">Қолжетімділік үшін мәтінді үлкейтуге болады</small><input class="range" id="scale" type="range" min="0.9" max="1.3" step="0.1" value="${settings.scale}" aria-label="Мәтін өлшемі"></div><div class="card" style="margin:14px 0"><b>ЖИ-ге қосылу (нақты желі)</b><p class="hint" style="margin:4px 0 0">${settings.ai.key?'Қосылған: '+(settings.ai.provider==='claude'?'Anthropic Claude':'Google Gemini'+(settings.ai.auto?' ('+settings.ai.auto+')':'')):'Қазір демо режим. Кілт енгізсеңіз, нақты ЖИ жауап береді.'}</p><form data-form="aiset" novalidate><div class="field"><label for="ap">Провайдер</label><div class="inp"><select id="ap" aria-label="Провайдер"><option value="gemini">Google Gemini (тегін кілт бар)</option><option value="claude">Anthropic Claude</option></select></div></div>${field({id:'ak',label:'API кілті',icon:'lock',ph:'API кілтін қойыңыз',type:'password'})}${field({id:'am',label:'Модель (міндетті емес)',icon:'cog',ph:'Бос қалдырсаңыз — әдепкі'})}<p class="hint">Тегін Gemini кілті: aistudio.google.com/apikey. Кілт тек осы браузерде сақталады.</p><p class="formerr" role="alert"></p><button class="btn pri" type="submit" style="margin-top:12px">Сақтау және тексеру</button>${settings.ai.key?'<button class="btn out" type="button" data-act="aioff" style="margin-top:8px">Демо режимге оралу</button>':''}</form></div><div class="sw"><span class="t"><b>Тіл</b><small>Қазақша</small></span>${ic('chev')}</div><button class="btn out" data-act="clearall" style="margin-top:8px;color:var(--danger)">${ic('trash')} Барлық деректерді тазалау</button></div>`};
+S.settings=el=>{$('#ap',el).value=settings.ai.provider;$('#ak',el).value=settings.ai.key||'';$('#am',el).value=settings.ai.model||'';$('#scale',el).addEventListener('input',e=>{settings.scale=+e.target.value;applySettings()})};
+R.support=()=>`${hdr('Қолдау қызметі')}<div class="chat-body" id="sup">${(ST.sup||[{r:'t',t:'Сәлеметсіз бе! Мен BrainBox қолдау қызметімін. Қалай көмектесе аламын?'}]).map(m=>`<div class="bub ${m.r==='m'?'me':'them'}">${esc(m.t)}</div>`).join('')}</div><form class="composer" data-form="support"><div class="box"><textarea id="si" rows="1" aria-label="Хабарлама" placeholder="Сұрағыңызды жазыңыз…"></textarea><button class="send" type="submit" aria-label="Жіберу">${ic('up')}</button></div></form>`;
+S.support=el=>{const b=$('#sup',el);b.scrollTop=b.scrollHeight};
+R.invite=()=>`${hdr('Достарды шақыру')}<div class="body"><div class="card center" style="padding:24px"><span class="chip-ic" style="margin:0 auto 14px;width:72px;height:72px;border-radius:22px">${ic('gift')}</span><h1 style="font-size:1.35em">Жақсы идеяңызбен бөлісіңіз</h1><p class="sub">Достарыңыз осы кодпен тіркелсе, екеуіңіз де бір апта PRO аласыздар.</p><div class="code"><span id="icode">BRAIN-${esc(first().toUpperCase().slice(0,6))}</span><button class="icb" data-act="copycode" aria-label="Кодты көшіру">${ic('copy')}</button></div><button class="btn pri" data-act="sharecode">Шақыруды бөлісу</button></div></div>`;
+
+/* ============ әрекеттер ============ */
+const A={
+ skip:()=>reset('welcome'),
+ onbnext:()=>{if(onbI<2){onbI++;show('onb')}else reset('welcome')},
+ eye:t=>{const i=$('input',t.parentElement);const h=i.type==='password';i.type=h?'text':'password';t.innerHTML=ic(h?'eyeoff':'eye');t.setAttribute('aria-label',h?'Құпиясөзді жасыру':'Құпиясөзді көрсету')},
+ social:()=>{if(API_BASE){toast('Әлеуметтік желі арқылы кіру әлі қосылмаған');return}session=DEMO.email;store.set('session',session);loadUser();toast('Демо: әлеуметтік желі арқылы кіру');setTimeout(()=>reset('home'),500)},
+ fillDemo:()=>{$('#le').value=DEMO.email;$('#lp').value=DEMO.pass;$('#le').dispatchEvent(new Event('input',{bubbles:true}))},
+ newchat:()=>openChat(),
+ ask:t=>{const q=t.dataset.q;if(stack[stack.length-1]==='chat')send(q);else openChat(null,q)},
+ openchat:t=>{const c=chats.find(x=>x.id==t.dataset.id);if(!c)return;chat=JSON.parse(JSON.stringify(c));editIdx=null;streaming=null;go('chat')},
+ delchat:t=>confirmBox('Әңгімені тарихтан жоясыз ба?','Осы әңгіме біржола жойылады. Бұл әрекетті қайтару мүмкін емес.','Жою',()=>{chats=chats.filter(c=>c.id!=t.dataset.id);save();show('history');toast('Әңгіме жойылды')}),
+ chatmenu:()=>openSheet(`<h3>Чат әрекеттері</h3><div class="stack" style="margin-top:10px"><button class="btn out" id="m1">${ic('share')} Әңгімені бөлісу</button><button class="btn out" id="m2" style="color:var(--danger)">${ic('trash')} Чатты тазалау</button><button class="btn" id="m3">Жабу</button></div>`),
+ copymsg:t=>copy(chat.msgs[+t.dataset.i].text.replace(/\*\*/g,'')),
+ sharemsg:()=>shareSheet('Жауапты бөлісу'),
+ regen:()=>{if(streaming)return;const q=[...chat.msgs].reverse().find(m=>m.role==='u');chat.msgs.pop();reply(q.text,Math.random()<.5)},
+ edit:t=>{editIdx=+t.dataset.i;renderMsgs();$('#edt')?.focus()},
+ editcancel:()=>{editIdx=null;renderMsgs()},
+ editsave:()=>{const v=$('#edt').value.trim();if(!v)return toast('Хабарлама бос болмауы керек');chat.msgs=chat.msgs.slice(0,editIdx);editIdx=null;send(v)},
+ hf:t=>{ST.hf=t.dataset.f;show('helpers')},
+ acc:t=>{ST.closed=ST.closed||{};ST.closed[t.dataset.k]=!ST.closed[t.dataset.k];show('helpers')},
+ topic:t=>openChat({title:t.dataset.t,sub:t.dataset.s}),
+ sub:async()=>{if(API_BASE){const tk=tokenGet();if(!tk){toast('Алдымен аккаунтқа кіріңіз');return}try{const j=await api('/api/checkout',{},tk.t);location.href=j.url}catch(e){toast(e.message)}return}pro=true;store.set(uk('pro'),true);toast('Жазылым белсендірілді. Рахмет!');show('subscribe')},
+ unsub:()=>confirmBox('Жазылымнан бас тартасыз ба?','PRO мүмкіндіктері өшіріледі.','Бас тарту',async()=>{if(API_BASE){try{const j=await api('/api/portal',{},(tokenGet()||{}).t);location.href=j.url}catch(e){toast(e.message)}return}pro=false;store.set(uk('pro'),false);show('subscribe')}),
+ selcard:t=>{selCard=+t.dataset.id;show('cards')},
+ cardtg:t=>{const c=cards.find(x=>x.id===selCard);c[t.dataset.k]=!c[t.dataset.k];store.set(uk('cards'),cards);t.setAttribute('aria-checked',!!c[t.dataset.k])},
+ delcard:()=>confirmBox('Картаны жоясыз ба?','Карта аккаунттан өшіріледі.','Жою',()=>{cards=cards.filter(x=>x.id!==selCard);selCard=cards[0]?.id;store.set(uk('cards'),cards);stack.pop();show(stack[stack.length-1]);toast('Карта жойылды')}),
+ settg:t=>{const k=t.dataset.k;settings[k]=!settings[k];t.setAttribute('aria-checked',settings[k]);applySettings()},
+ clearall:()=>confirmBox('Барлық деректерді тазалайсыз ба?','Әңгімелер, карталар және баптаулар өшіріледі.','Тазалау',()=>{chats=[];save();settings={notif:true,sound:false,dark:false,scale:1,ai:{provider:'gemini',key:'',model:''}};applySettings();pro=false;store.set(uk('pro'),false);toast('Деректер тазаланды');show('settings')}),
+ aioff:()=>{settings.ai.key='';applySettings();toast('Демо режим қосылды');show('settings')},
+ logout:()=>confirmBox('Аккаунттан шығасыз ба?','Қайта кіру үшін поштаңыз бен құпиясөз керек болады.','Шығу',()=>{session=null;store.set('session',null);loadUser();reset('welcome')}),
+ copycode:()=>copy($('#icode').textContent),
+ sharecode:()=>shareSheet('Шақыруды бөлісу')
+};
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Көшірілді'),()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Көшірілді')}catch(e){toast('Көшіру мүмкін болмады')}a.remove()})}
+function shareSheet(title){openSheet(`<h3>${title}</h3><div class="share-grid">${[['Telegram','plane'],['Instagram','user'],['Twitter','at'],['WhatsApp','phone']].map(s=>`<button data-act="shared"><span>${ic(s[1])}</span>${s[0]}</button>`).join('')}</div><button class="btn out" id="cl">${ic('link')} Сілтемені көшіру</button><button class="btn" id="cx" style="margin-top:10px">Жабу</button>`);$('#cl').onclick=()=>{closeSheet();copy('https://brainbox.kz/share/'+Date.now().toString(36))};$('#cx').onclick=closeSheet}
+A.shared=()=>{closeSheet();toast('Демо: бөлісу сәтті орындалды')};
+
+/* ---- делегирование ---- */
+document.addEventListener('click',e=>{
+  const m=e.target.closest('#m1,#m2,#m3');
+  if(m){if(m.id==='m1')shareSheet('Әңгімені бөлісу');else if(m.id==='m3')closeSheet();else{closeSheet();confirmBox('Чатты жоясыз ба?','Осы чаттағы барлық хабарлама жойылады.','Жою',()=>{chats=chats.filter(c=>c.id!==chat.id);save();chat.msgs=[];chat.id=null;streaming&&finish(true);renderMsgs()})}return}
+  const t=e.target.closest('[data-go],[data-back],[data-act],[data-tab]');if(!t)return;
+  if(t.dataset.tab){stack=[t.dataset.tab];show(t.dataset.tab)}
+  else if(t.dataset.go)go(t.dataset.go);
+  else if('back' in t.dataset){streaming&&finish(true);back()}
+  else if(t.dataset.act&&A[t.dataset.act])A[t.dataset.act](t,e);
+});
+document.addEventListener('input',e=>{
+  const form=e.target.closest('form[data-form]');if(!form)return;
+  const f=e.target.closest('.field');if(f){f.classList.remove('bad')}formErr(form,'');
+  const i=e.target;
+  if(i.id==='ph'||i.id==='ep'){let d=i.value.replace(/\D/g,'');if(d[0]==='8')d='7'+d.slice(1);if(d&&d[0]!=='7')d='7'+d;d=d.slice(0,11);i.value=d?'+7'+(d.length>1?' '+d.slice(1,4):'')+(d.length>4?' '+d.slice(4,7):'')+(d.length>7?' '+d.slice(7,11):''):''}
+  if(i.id==='cn'){i.value=i.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim();$('#pv-num')&&($('#pv-num').textContent=i.value||'•••• •••• •••• ••••')}
+  if(i.id==='cx'){let d=i.value.replace(/\D/g,'').slice(0,4);i.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d;$('#pv-e')&&($('#pv-e').textContent=i.value||'ММ/ЖЖ')}
+  if(i.id==='cv')i.value=i.value.replace(/\D/g,'').slice(0,3);
+  if(i.id==='ch'){i.value=i.value.toUpperCase();$('#pv-h')&&($('#pv-h').textContent=i.value||'КАРТА ИЕСІ')}
+  if(i.id==='rp'||i.id==='np1'){$('#meter')?.setAttribute('data-s',i.value?passStrength(i.value):0)}
+  if(form.dataset.form==='otp'){
+    const ins=$$('#otp input');const idx=ins.indexOf(i);i.value=i.value.replace(/\D/g,'').slice(-1);$('#otp').classList.remove('bad');$('#otp-e').style.display='none';
+    if(i.value&&ins[idx+1])ins[idx+1].focus();
+  }
+  if(form.dataset.form==='compose'){return}
+  const req=$$('input[required]',form);const ok=req.length&&req.every(x=>x.value.trim());
+  const b=$('button[type=submit]',form);b&&b.classList.toggle('ready',ok||form.dataset.form==='forgot');
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('#otp')){const ins=$$('#otp input'),i=ins.indexOf(e.target);if(e.key==='Backspace'&&!e.target.value&&ins[i-1]){ins[i-1].focus();ins[i-1].value=''}}
+});
+document.addEventListener('paste',e=>{if(e.target.closest('#otp')){const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,4);if(d){e.preventDefault();$$('#otp input').forEach((x,i)=>x.value=d[i]||'');$$('#otp input')[Math.min(d.length,3)].focus()}}});
+
+/* ---- формалар ---- */
+document.addEventListener('submit',async e=>{
+  const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();
+  const n=form.dataset.form,v=id=>($('#'+id,form)?.value||'').trim();
+  if(n==='compose'){if(streaming)return finish(true);const ci=$('#ci');const t=ci.value;if(!t.trim())return;ci.value='';ci.style.height='auto';send(t);syncSend();return}
+  if(n==='support'){const si=$('#si');const t=si.value.trim();if(!t)return;ST.sup=ST.sup||[{r:'t',t:'Сәлеметсіз бе! Мен BrainBox қолдау қызметімін. Қалай көмектесе аламын?'}];ST.sup.push({r:'m',t});show('support');setTimeout(()=>{if(stack[stack.length-1]!=='support')return;ST.sup.push({r:'t',t:'Рахмет! Сұрағыңыз қабылданды. Қолдау мамандары 24 сағат ішінде электрондық поштаңызға жауап береді.'});show('support')},1000);return}
+  if(n==='register'){
+    let bad=0;
+    if(v('rn').length<2||!/\s/.test(v('rn'))){setErr('rn','Аты-жөніңізді толық жазыңыз (мысалы: Сәкен Дадабаев)');bad=1}else setErr('rn');
+    if(!emailOk(v('re'))){setErr('re','Дұрыс электрондық пошта енгізіңіз');bad=1}else if(users.some(u=>u.email===v('re').toLowerCase())){setErr('re','Бұл пошта тіркелген. «Кіру» бөліміне өтіңіз');bad=1}else setErr('re');
+    if(passStrength(v('rp'))<2){setErr('rp','Құпиясөз тым әлсіз: кемінде 8 таңба, әріп және сан керек');bad=1}else setErr('rp');
+    if(bad)return formErr(form,'Өрістердегі қателерді түзетіңіз');
+    ST.pending={name:v('rn'),email:v('re').toLowerCase(),passH:await hashPass(v('rp'))};go('phone');return}
+  if(n==='phone'){
+    const d=v('ph').replace(/\D/g,'');if(d.length!==11){setErr('ph','Телефон нөмірі толық емес: +7 және 10 сан керек');return}setErr('ph');
+    ST.phoneVal=v('ph');const oi=await otpSend(ST.pending?ST.pending.email:session).catch(e=>{formErr(form,e.message);return null});if(!oi)return;startOtp({title:'Нөмірді растау',h:'Телефоныңызды растаңыз',text:'Төмендегі нөмірге жіберілген 4 таңбалы кодты енгізіңіз.',target:v('ph'),icon:'phone',code:oi.code||'8596',remote:oi.remote,email:ST.pending?ST.pending.email:session,onOk:()=>{if(ST.pending){users.push({...ST.pending,phone:ST.phoneVal});store.set('users',users);session=ST.pending.email;ST.pending=null}else session=session||DEMO.email;store.set('session',session);loadUser();toast('Қош келдіңіз!');reset('home')}});return}
+  if(n==='otp'){
+    const code=$$('#otp input').map(x=>x.value).join('');const o=ST.otp;
+    if(code.length<4){$('#otp').classList.add('bad');const er=$('#otp-e');er.textContent='4 таңбалы кодты толық енгізіңіз';er.style.display='block';return}
+    if(!(await otpCheck(o,code))){$('#otp').classList.add('bad');const er=$('#otp-e');er.textContent='Код дұрыс емес. Қайта тексеріңіз';er.style.display='block';$$('#otp input').forEach(x=>x.value='');$('#otp input').focus();return}
+    clearInterval(ST.otpT);o.onOk();return}
+  if(n==='login'){
+    if(!emailOk(v('le'))){setErr('le','Дұрыс электрондық пошта енгізіңіз');return}setErr('le');
+    const u=users.find(x=>x.email===v('le').toLowerCase());
+    const pw=$('#lp',form).value;const okPw=!!u&&(u.passH?u.passH===await hashPass(pw):u.pass===pw);
+    if(!okPw){setErr('lp','');formErr(form,'Электрондық пошта немесе құпиясөз қате. Қайталап көріңіз.');return}
+    if(!u.passH){u.passH=await hashPass(pw);delete u.pass;store.set('users',users)}
+    session=u.email;store.set('session',session);loadUser();toast('Қайта оралғаныңызға қуаныштымыз!');reset('home');return}
+  if(n==='forgot'){
+    const via=$('input[name=via]:checked',form).value,val=v('fe');
+    if(via==='email'){if(!emailOk(val)){setErr('fe','Дұрыс электрондық пошта енгізіңіз');return}ST.resetEmail=val.toLowerCase()}
+    else{if(val.replace(/\D/g,'').length<11){setErr('fe','Телефон нөмірін толық енгізіңіз (+7 000 000 0000)');return}if(!users.some(u=>u.phone===val)){setErr('fe','Бұл нөмір тіркелмеген');return}ST.resetEmail=users.find(u=>u.phone===val).email}
+    setErr('fe');const fo=await otpSend(ST.resetEmail).catch(e=>{formErr(form,e.message);return null});if(!fo)return;startOtp({title:via==='email'?'Поштаны растау':'Нөмірді растау',h:via==='email'?'Поштаңызды растаңыз':'Телефоныңызды растаңыз',text:'Төмендегі мекенжайға жіберілген 4 таңбалы кодты енгізіңіз.',target:val,icon:via==='email'?'mail':'phone',code:fo.code||'7098',remote:fo.remote,email:ST.resetEmail,onOk:()=>go('newpass')});return}
+  if(n==='aiset'){
+    const key=$('#ak',form).value.trim();if(key.length<20){setErr('ak','API кілтін толық енгізіңіз');return}setErr('ak');
+    const old=settings.ai,btn=$('button[type=submit]',form);settings.ai={provider:$('#ap',form).value,key,model:v('am'),auto:''};
+    btn.disabled=true;btn.textContent='Тексеріліп жатыр…';formErr(form,'');
+    askAI([{role:'user',text:'Бір сөзбен "Сәлем" деп жауап бер.'}]).then(()=>{applySettings();toast('ЖИ сәтті қосылды');show('settings')}).catch(err=>{settings.ai=old;btn.disabled=false;btn.textContent='Сақтау және тексеру';formErr(form,errText(err))});
+    return}
+  if(n==='newpass'){
+    let bad=0;const a=$('#np1',form).value,b=$('#np2',form).value;
+    if(passStrength(a)<2){setErr('np1','Құпиясөз тым әлсіз: кемінде 8 таңба, әріп және сан керек');bad=1}else setErr('np1');
+    if(a!==b){setErr('np2','Құпиясөздер сәйкес келмейді');bad=1}else setErr('np2');if(bad)return;
+    const u=users.find(x=>x.email===ST.resetEmail);if(!u){toast('Аккаунт табылмады. Қайта бастаңыз.',true);reset('login');return}u.passH=await hashPass(a);delete u.pass;store.set('users',users);toast('Құпиясөз жаңартылды. Енді кіріңіз.');reset('login');return}
+  if(n==='cardadd'){
+    let bad=0;const num=v('cn').replace(/\s/g,''),ex=v('cx');
+    if(num.length!==16||!/^\d+$/.test(num)){setErr('cn','Карта нөмірі 16 саннан тұруы керек');bad=1}else if(!luhn(num)){setErr('cn','Карта нөмірі жарамсыз, тағы бір тексеріңіз');bad=1}else setErr('cn');
+    if(v('ch').length<3){setErr('ch','Карта иесінің атын енгізіңіз');bad=1}else setErr('ch');
+    const mm=+ex.slice(0,2),yy=+ex.slice(3,5),now=new Date();
+    if(!/^\d\d\/\d\d$/.test(ex)||mm<1||mm>12||(2000+yy)*12+mm<now.getFullYear()*12+now.getMonth()+1){setErr('cx','Мерзімі жарамсыз');bad=1}else setErr('cx');
+    if(v('cv').length!==3){setErr('cv','CVV — 3 сан');bad=1}else setErr('cv');
+    if(bad)return formErr(form,'Карта деректерін тексеріңіз');
+    const c={id:Date.now(),name:'Жаңа карта',last:num.slice(-4),exp:ex,bal:0,alt:cards.length%2===1,online:true,withdraw:false,contactless:true};cards.push(c);selCard=c.id;store.set(uk('cards'),cards);toast('Карта қосылды');stack.pop();show('cards');return}
+  if(n==='editprofile'){
+    if(v('en').length<2){setErr('en','Атыңызды енгізіңіз');return}setErr('en');
+    if(!emailOk(v('ee'))){setErr('ee','Дұрыс электрондық пошта енгізіңіз');return}setErr('ee');
+    if(v('ep')&&v('ep').replace(/\D/g,'').length!==11){setErr('ep','Телефон нөмірі толық емес');return}setErr('ep');
+    const u=me();u.name=v('en');u.phone=v('ep');if(u.email!==v('ee').toLowerCase()){const oldE=u.email;u.email=v('ee').toLowerCase();moveUser(oldE,u.email);session=u.email;store.set('session',session);loadUser()}store.set('users',users);toast('Профиль сақталды');back();return}
+});
+function startOtp(o){ST.otp=o;go('otp');let s=30;const b=$('#resend');clearInterval(ST.otpT);ST.otpT=setInterval(()=>{const r=$('#resend');if(!r){clearInterval(ST.otpT);return}s--;if(s<=0){clearInterval(ST.otpT);r.disabled=false;r.textContent='Кодты қайта жіберу';r.onclick=()=>{toast('Код қайта жіберілді');r.disabled=true;startOtpTimer()}}else r.textContent='Кодты қайта жіберу ('+s+')'},1000);$$('#otp input')[0]?.focus()}
+function startOtpTimer(){let s=30;clearInterval(ST.otpT);ST.otpT=setInterval(()=>{const r=$('#resend');if(!r){clearInterval(ST.otpT);return}s--;if(s<=0){clearInterval(ST.otpT);r.disabled=false;r.textContent='Кодты қайта жіберу'}else{r.textContent='Кодты қайта жіберу ('+s+')'}},1000)}
+
+/* ============ іске қосу ============ */
+applySettings();
+go('splash');
+</script>
+</body>
+</html>
